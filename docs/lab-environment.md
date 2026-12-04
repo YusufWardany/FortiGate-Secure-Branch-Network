@@ -1,34 +1,27 @@
-# Lab Environment
+# Lab Environment and Network Notes
 
-## Platform
+## Captured environment
 
-The lab was built in EVE-NG using three FortiGate virtual appliances and four Linux endpoints, as shown in the captured topology.
+- Virtualization and network lab: EVE-NG
+- Firewall appliances: three FortiGate virtual appliances
+- Endpoints: four Linux nodes
+- FortiOS shown in the dashboard: v7.0.12 build 0523
 
-The FortiGate dashboard capture identifies the running version as **FortiOS 7.0.12 build 0523**.
+The published topology screenshot is the source of truth for the displayed node count and layout. It shows three FortiGate nodes and four Linux endpoints connected through the EVE-NG virtual network.
 
-## Captured Interfaces
+## Interface and route evidence
 
-The interface capture shows, among other entries:
+The interface screenshot records these addresses:
 
-| Interface | Alias / role | Address |
-|---|---|---|
-| port2 | To_Linux2 | 192.168.60.1/24 |
-| port3 | TO_LINUX3 | 192.168.52.1/24 |
-| port1 | Uplink | 192.168.8.130/24 |
-| port4 | Uplink | 192.168.8.132/24 |
+| Interface | Address |
+|---|---|
+| `To_Linux2 (port2)` | `192.168.60.1/24` |
+| `TO_LINUX3 (port3)` | `192.168.52.1/24` |
+| `port1` | `192.168.8.130/24` |
+| `port4` | `192.168.8.132/24` |
 
-These values are transcribed from the captured configuration. Refer to the original screenshots when checking the state of an individual node.
+The route screenshot shows default routes via `192.168.8.2` on port1 and port4, plus routes for `192.168.4.0/24` and `192.168.6.0/24` through `from1To1`.
 
-## Routing Observations
+## Scope
 
-The routing capture includes a dynamic default route through 192.168.8.2 on port1, another default route through 192.168.8.2 on port4, and routes for 192.168.4.0/24 and 192.168.6.0/24 through the interface shown as `from1To1`.
-
-## Connectivity Evidence
-
-Linux ping captures show replies from 192.168.52.2 and 192.168.6.2. These results support basic reachability for the tested paths; they do not establish application-layer security or end-to-end availability for every segment.
-
-## Scope Notes
-
-- The topology and values describe the captured lab, not a production network.
-- FortiGuard server availability was not established during the captured session.
-- IPsec and HA are not claimed as validated features in this repository.
+The README describes the actual captured three-firewall / four-endpoint environment. It does not claim a production topology, high-availability validation, or a complete SOC/SIEM implementation.

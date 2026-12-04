@@ -1,22 +1,35 @@
-# Forward Traffic Log Review
+# FortiGate Forward Traffic Log Review
 
-## Scope
+## Objective
 
-This note reviews the Forward Traffic evidence captured from the FortiGate lab. The aim is to document the observed firewall decisions and identify what the records do—and do not—prove.
+Review the Forward Traffic entries and explain what can be concluded from the source, destination, service, action, and policy fields.
 
-## Observed Records
+## Observations
 
-| Source | Destination / service | Recorded action | Interpretation |
-|---|---|---|---|
-| 192.168.60.2 | Google-related destinations over HTTPS | `Deny: policy violation` | The firewall denied the recorded HTTPS sessions under its policy decision |
-| 192.168.60.2 | 192.168.8.2 over DNS | Allowed; byte counters visible | DNS traffic was allowed in the displayed log evidence |
+The reviewed capture shows traffic from source `192.168.60.2`. Destination and application fields include Google-related hostnames over HTTPS and DNS traffic to `192.168.8.2`.
 
-## Analyst Notes
+| Field | HTTPS entries | DNS entries |
+|---|---|---|
+| Source | `192.168.60.2` | `192.168.60.2` |
+| Destination | Multiple Google-related destinations | `192.168.8.2` |
+| Service | HTTPS | DNS |
+| Recorded result | `Deny: policy violation` | Allowed; byte counters visible on some entries |
+| Policy | `to port4 (3)` | `to port4 (3)` |
 
-For an initial triage, preserve at least the source IP, destination, service or port, action, policy identifier, timestamp, and byte counters where available. Correlate the result with the matching firewall policy and route before drawing conclusions.
+## Blue Team interpretation
 
-A deny action is not, on its own, proof of malicious intent. The logs do not establish that the destination was malicious, and they do not show an IPS signature match. The observed HTTPS result is documented as policy enforcement.
+- Repeated HTTPS sessions were recorded as denied because of a policy violation.
+- DNS requests to the displayed resolver were allowed in the same captured policy context.
+- Useful triage fields include source IP, destination, service, action / result, and policy identifier.
+- These entries demonstrate firewall policy decisions. They do not establish malicious intent, identify malware, or prove an IPS signature match.
 
-## Evidence Limitation
+The visual in [traffic-analysis-summary.svg](../screenshots/logs/traffic-analysis-summary.svg) is an authored summary of these observations, **not the original FortiGate log screenshot**.
 
-The records are a limited capture from a controlled virtual lab. They should not be generalized to all traffic or interpreted as a complete detection investigation. A stronger follow-up would capture the full session context, validate the responsible policy, and compare the result with endpoint-side or packet-capture evidence.
+## Investigation follow-up
+
+1. Review the referenced firewall policy and verify source, destination, services, action, NAT, attached profiles, and logging.
+2. Compare the denied HTTPS sessions with expected endpoint access.
+3. Repeat one controlled request after any authorized policy change.
+4. Compare the resulting log entry with the original evidence.
+
+This is manual traffic-log review. Automated SIEM correlation, alert enrichment, and Wazuh integration are not claimed.

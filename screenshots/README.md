@@ -1,22 +1,12 @@
-# Screenshot Evidence
+# Screenshot & Visual Evidence
 
-The complete prepared screenshot set is included in the companion update pack and is organized by subject:
+The public repository currently includes:
 
-- `overview.jpg`
-- `topology/eve-ng-topology.jpg`
-- `system/fortigate-dashboard.jpg`
-- `interfaces/fortigate-interfaces.jpg`
-- `policies/firewall-policy-table.jpg`
-- `policies/firewall-policy-table-additional.jpg`
-- `routing/static-routes.jpg`
-- `routing/cli-routing-table.jpg`
-- `security/web-filter-profile.jpg`
-- `security/web-filter-blocked-result.jpg`
-- `security/ips-sensor-configuration.jpg`
-- `security/antivirus-profile-configuration.jpg`
-- `logs/forward-traffic-logs.jpg`
-- `testing/linux-ping-192-168-52-2.jpg`
-- `testing/linux-ping-192-168-6-2.jpg`
-- `access-control/admin-profile-permissions.jpg`
+- `overview.svg`: an authored overview graphic summarizing the topology and key findings. It is not a raw appliance screenshot.
+- `topology/eve-ng-topology.jpg`: original EVE-NG topology capture.
+- `logs/traffic-analysis-summary.svg`: an authored visual summary of the reviewed Forward Traffic outcomes. It is not the original FortiGate log screenshot.
+- `security/web-filter-blocked-result.jpg`: original browser test evidence showing the local URL filter block.
 
-The binary screenshots are not part of this branch yet. Add the files under these paths to activate the gallery links in the README. Do not add old IPsec captures or authentication challenges as proof of a successful control test.
+The complete prepared evidence pack contains additional configuration captures (interfaces, firewall policies, routing, security profiles, Linux connectivity, and administrator permissions). This public gallery is intentionally limited to the core screenshots and compact summaries needed to explain the lab clearly.
+
+Claims in the README distinguish configuration evidence from successful test outcomes. IPS and Antivirus are not presented as validated detections.
