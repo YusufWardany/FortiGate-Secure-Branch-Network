@@ -1,370 +1,138 @@
-# 🛡️ FortiGate 7.6 | Secure Branch Network & Security Analysis
+# FortiGate Secure Branch Network | Blue Team & SOC-Oriented Lab
 
 <p align="center">
-  <strong>A hands-on enterprise network security lab built with FortiGate 7.6 and EVE-NG.</strong>
-  <br />
-  Secure connectivity • Firewall administration • Threat prevention • Log analysis
+  <strong>A hands-on FortiGate network-security lab built in EVE-NG, with an evidence-led Blue Team workflow.</strong><br />
+  Firewall policy validation • Traffic-log triage • Web-filter testing • Network troubleshooting
 </p>
 
 <p align="center">
-  <img alt="Project status" src="https://img.shields.io/badge/Status-In%20Progress-orange?style=for-the-badge" />
-  <img alt="Platform" src="https://img.shields.io/badge/Platform-FortiOS%207.6-red?style=for-the-badge" />
-  <img alt="Lab" src="https://img.shields.io/badge/Lab-EVE--NG-blue?style=for-the-badge" />
-  <img alt="Focus" src="https://img.shields.io/badge/Focus-Network%20Security%20%7C%20Blue%20Team-17365D?style=for-the-badge" />
+  <img alt="FortiOS" src="https://img.shields.io/badge/FortiOS-7.0.12-red?style=for-the-badge" />
+  <img alt="Virtual Lab" src="https://img.shields.io/badge/Virtual%20Lab-EVE--NG-blue?style=for-the-badge" />
+  <img alt="Focus" src="https://img.shields.io/badge/Focus-Blue%20Team%20%7C%20SOC-17365D?style=for-the-badge" />
+  <img alt="Documentation" src="https://img.shields.io/badge/Documentation-Evidence%20Based-159D83?style=for-the-badge" />
 </p>
 
-<!-- 📸 PROJECT BANNER PLACEHOLDER
-     Add your own final project banner here after implementation.
-     Suggested path: screenshots/project-banner.png
-     Example:
-     <p align="center">
-       <img src="screenshots/project-banner.png" alt="FortiGate Secure Branch Network project banner" width="900" />
-     </p>
--->
+## Project Overview
 
----
+This project is a practical network-security lab built with FortiGate virtual firewalls and EVE-NG. It explores how network controls are configured and how their decisions can be reviewed from a Blue Team perspective.
 
-## 📌 Project Overview
+The captured EVE-NG topology contains **three FortiGate nodes and four Linux endpoints** connected through the virtual network. The work covers interface configuration, routing, firewall policies, security-profile configuration, connectivity checks, and review of Forward Traffic logs.
 
-This project builds a **secure two-branch enterprise network** using two FortiGate firewalls in an EVE-NG virtual lab.
+The main emphasis is not only configuring the firewall, but also understanding the evidence it produces: which source generated traffic, where it was going, which service was used, what action the firewall recorded, and which policy handled it.
 
-The simulated company has a **Head Office** and a **Branch Office**. Each site has its own local network protected by a FortiGate firewall. The two sites communicate over a WAN connection, with a **Site-to-Site IPsec VPN** used to protect traffic between the branch networks.
+## Captured Lab Environment
 
-The work goes beyond basic device configuration. It also focuses on validating security controls, reviewing firewall logs, investigating controlled connection attempts, and documenting the evidence.
-
-> 🎯 **Main goal:** Design, configure, test, and document a small enterprise network while demonstrating practical network security and Blue Team investigation skills.
-
-## ✨ Project Highlights
-
-- 🧱 Two-FortiGate enterprise network lab.
-- 🌐 WAN connectivity and inter-branch routing.
-- 🔐 Firewall policies and user authentication.
-- 🛡️ Two configured and tested security profiles.
-- 🔒 Site-to-Site IPsec VPN.
-- 🔎 Firewall traffic-log review and security analysis.
-- 🧪 Controlled security validation scenarios.
-- 📋 Evidence-based testing and investigation reports.
-
-*Highlights will be updated to reflect only features that have been implemented and verified.*
-
----
-
-## 🗺️ Network Architecture
-
-The logical design contains two protected LANs connected through a WAN network.
-
-```mermaid
-flowchart LR
-    PC1["💻 PC-1<br/>Head Office LAN"] --> LAN1["Head Office LAN"]
-    LAN1 --> FG1["🛡️ FortiGate 1"]
-    FG1 <-->|"WAN / IPsec VPN"| WAN["🌐 WAN / ISP Network"]
-    WAN <-->|"WAN / IPsec VPN"| FG2["🛡️ FortiGate 2"]
-    FG2 --> LAN2["Branch Office LAN"]
-    LAN2 --> PC2["💻 PC-2<br/>Branch Office"]
-```
-
-<!-- 📸 TOPOLOGY SCREENSHOT PLACEHOLDER
-     Capture the completed EVE-NG topology and save it as:
-     screenshots/topology/eve-ng-topology.png
-
-     After adding the image, uncomment:
-     ![EVE-NG network topology](screenshots/topology/eve-ng-topology.png)
--->
-
-### IP Addressing Plan
-
-| Device | Interface / Role | IP Address |
-|---|---|---|
-| FortiGate 1 | Head Office LAN | `192.168.10.1/24` |
-| FortiGate 1 | WAN | To be finalized |
-| FortiGate 2 | Branch Office LAN | `192.168.20.1/24` |
-| FortiGate 2 | WAN | To be finalized |
-| PC-1 | Head Office endpoint | `192.168.10.10/24` |
-| PC-2 | Branch Office endpoint | `192.168.20.10/24` |
-
-*WAN addressing will be documented after the final EVE-NG WAN/ISP topology is selected.*
-
----
-
-## 🧰 Lab Environment
-
-| Component | Planned Setup |
+| Component | Captured environment |
 |---|---|
-| Firewall | 2 × FortiGate virtual appliances |
-| FortiOS | 7.6 |
-| Network emulator | EVE-NG |
-| End devices | 2 virtual PCs |
-| WAN | Simulated WAN / ISP network |
-| Secure branch connectivity | Site-to-Site IPsec VPN |
-| Security focus | Access control, traffic inspection, logging, and investigation |
+| Virtual lab | EVE-NG |
+| Firewall nodes | 3 FortiGate virtual appliances |
+| Endpoints | 4 Linux nodes |
+| FortiOS | 7.0.12 build 0523, as shown in the captured dashboard |
+| Network controls | Interfaces, static routes, firewall policies, NAT, and logging |
+| Security controls | Static URL filtering; IPS and Antivirus profile configuration |
+| Blue Team focus | Forward Traffic review, allow/deny analysis, control validation, and evidence-based reporting |
 
-*Exact VM image build, EVE-NG version, and available FortiGuard/VM entitlements will be recorded during setup.*
+These values describe the captured lab state. They are not a claim that every FortiGate feature was licensed or fully operational.
 
----
+## Blue Team & SOC-Oriented Work
 
-## ✅ 1. Official Project Requirements
+This is a **SOC-oriented learning lab**, not a complete SOC platform or SIEM deployment.
 
-The following items are specified in the project brief and form the core implementation scope.
+### 1. Firewall Traffic-Log Triage
 
-| Requirement | What We Will Configure | What We Will Demonstrate |
+Forward Traffic logs were reviewed to distinguish allowed and denied activity and identify the fields needed for an initial investigation.
+
+| Observed activity | Source | Destination / service | Recorded result | Initial interpretation |
+|---|---|---|---|---|
+| Outbound web traffic | `192.168.60.2` | Google-related destinations over HTTPS | `Deny: policy violation` | The firewall policy rejected the recorded HTTPS sessions |
+| DNS requests | `192.168.60.2` | `192.168.8.2` over DNS | Allowed / byte counters shown | DNS traffic was permitted by the displayed policy |
+
+The captured entries show repeated HTTPS denials and permitted DNS traffic. This is a **policy-enforcement observation**, not proof that the destination was malicious and not evidence of an IPS signature detection.
+
+### 2. Web-Filter Validation
+
+A Web Filter profile named `forbidden` contains enabled static URL-filter entries for `www.youtube.com`, `www.bing.com`, and `fast.com`, with the action set to **Block**.
+
+A browser test for `http://www.bing.com/` shows the request being blocked. The result identifies the URL source as `Local URLfilter Block`. This demonstrates the local static URL-filter rule, not FortiGuard category-based filtering.
+
+### 3. Firewall Policy & Routing Review
+
+The captured configuration includes firewall policies, NAT settings, attached security profiles, and static/dynamic routing entries. These settings provide context for investigating the observed traffic outcomes: which rule and route explain the recorded action?
+
+### 4. IPS & Antivirus Profile Review
+
+The lab includes IPS sensor and Antivirus profile configuration. These are documented as **configuration evidence only**. The captured IPS sensor shows a Server signature action set to Block, while packet logging is disabled.
+
+The FortiGate dashboard captured during the lab reports that it could not connect to FortiGuard servers, and the service indicators do not establish that FortiGuard-backed inspection was operational. Therefore, this repository does **not** claim a successful live IPS detection or Antivirus test.
+
+### 5. Connectivity & Access Control
+
+The captured Linux ping tests show replies from `192.168.52.2` and `192.168.6.2`. The interface and administrator-profile configuration also document network settings and a custom administrative permission profile.
+
+## Blue Team Investigation Workflow
+
+1. **Review** Forward Traffic log entries.
+2. **Triage** the source, destination, service, action, and policy identifier.
+3. **Correlate** the observation with the configured firewall policy and route.
+4. **Validate** the relevant control using a controlled lab request.
+5. **Document** the result, limitations, and recommended follow-up.
+
+Detailed findings and evidence limitations are documented in `security-analysis/`.
+
+## Evidence & Validation Status
+
+| Area | Evidence available in the captured lab | Status represented here |
 |---|---|---|
-| Two FortiGate devices | Deploy and configure both firewalls | The role of each security gateway |
-| WAN connection | Connect the two sites through a WAN network | Inter-site connectivity |
-| Two end devices | Add at least one endpoint at each site | End-to-end communication tests |
-| Account configuration | Configure firewall administrator accounts | Admin access and privilege levels |
-| Interface configuration | Configure LAN/WAN interfaces and IP addresses | Interface roles and status |
-| Firewall policy | Create traffic-control policies | Allowed and denied traffic |
-| Routing | Configure the required routes | How traffic reaches remote networks |
-| Authentication | Configure user authentication | Access based on user identity |
-| Two security profiles | Configure and apply two supported profiles | Their purpose and observed test results |
-| VPN | Configure Site-to-Site IPsec VPN | Encrypted communication between branches |
+| EVE-NG topology | Topology capture | Captured |
+| Interfaces and routing | Configuration captures | Configuration captured |
+| Firewall policies | Policy-table captures | Configuration captured |
+| Forward Traffic | Allow and deny entries | Log evidence captured and reviewed |
+| Web Filter | Static URL profile and blocked `bing.com` request | Test outcome captured |
+| IPS | Sensor configuration | Configuration only; no IPS event demonstrated |
+| Antivirus | Profile configuration | Configuration only; no successful AV test demonstrated |
+| Linux connectivity | Ping replies | Connectivity evidence captured |
+| User authentication | Authentication challenge page only | Successful authenticated session not demonstrated |
+| IPsec VPN | No modern validated tunnel evidence | Not claimed as implemented |
+| SIEM / Wazuh | No log-ingestion evidence | Not integrated / not claimed |
 
----
+## Known Limitations
 
-## 🚀 2. Our Security-Focused Enhancements
+- The FortiGate dashboard captured during the lab reports **FortiGuard connectivity unavailable** and **FortiGate Cloud not supported**. Licensed cloud/category services are therefore not presented as operational.
+- The IPS screenshot proves sensor configuration, not successful IPS detection. Packet logging is disabled in the captured sensor.
+- The authentication screenshot shows a login challenge, not a successful authentication test.
+- An older IPsec capture used legacy cryptographic settings and is intentionally excluded from the public evidence set. A modern VPN configuration and successful tunnel test would be required before documenting IPsec as validated.
+- HA screenshots are not included in the core evidence set because their relationship to the main topology has not been established.
+- No Wazuh, SIEM, or complete SOC platform integration is claimed.
 
-These additions are intended to make the lab more practical and relevant to Network Security and Blue Team work. They are **additional work**, not replacements for the official requirements.
-
-### 🧭 A. Network Security Design
-
-- Document the network topology and IP addressing plan.
-- Explain the purpose of each network segment and interface.
-- Apply the **least-privilege** approach when designing firewall policies.
-- Explain why each important policy is required.
-
-**Evidence:** topology diagram, IP plan, and security-design notes.
-
-### 🧪 B. Firewall Policy Validation
-
-We will run controlled tests to verify that firewall policies behave as intended.
-
-| Test Scenario | What We Will Check |
-|---|---|
-| Permitted connection | The intended traffic is allowed |
-| Denied connection | The restricted traffic is blocked |
-| Unauthorized access attempt | Access is denied where the policy requires it |
-| Policy verification | The expected policy handles the test traffic |
-
-**Evidence:** test procedure, actual result, matched policy where visible, and relevant log entry.
-
-### 🛡️ C. Security Profile Testing
-
-We will configure and test **two security profiles**, as required by the project brief.
-
-Our initial candidates are:
-
-- **Intrusion Prevention System (IPS)**
-- **Web Filter**
-
-The final selection depends on the available FortiGate VM features, FortiGuard services, and lab entitlements. If a candidate cannot be tested in this environment, we will select another supported profile and document the limitation.
-
-For each selected profile, we will document:
-
-1. Security purpose.
-2. Configuration and related firewall policy.
-3. Controlled test method.
-4. Actual observed result.
-5. Relevant logs or evidence.
-6. Limitations, if any.
-
-**Evidence:** profile settings, policy attachment, test output, and logs.
-
-### 🔎 D. Firewall Log Analysis
-
-We will enable appropriate logging and review the records generated by our test traffic.
-
-The analysis will focus on fields available in the generated logs, such as:
-
-- Source and destination IP addresses.
-- Service or protocol.
-- Firewall action (accept/deny).
-- Matched policy, when recorded.
-- Timestamp.
-- Security-related event details, when available.
-
-**Evidence:** sanitized log screenshots and written analysis.
-
-### 🕵️ E. Simulated Security Investigation
-
-We will create a controlled lab scenario based on an unauthorized connection attempt.
-
-**Investigation workflow:**
-
-1. Generate a safe, controlled connection attempt inside the virtual lab.
-2. Review the relevant FortiGate logs.
-3. Identify the source, destination, service, and recorded action.
-4. Determine which policy handled the traffic, where available.
-5. Explain why the traffic was allowed or denied.
-6. Record the findings and recommend improvements.
-
-The case will be clearly labelled as a **simulated lab investigation**, not a real-world incident.
-
-**Evidence:** investigation case report and related sanitized logs.
-
-### 📋 F. Testing, Troubleshooting & Documentation
-
-For each major feature, we will record:
-
-- Test objective.
-- Test procedure.
-- Expected result.
-- Actual result.
-- Evidence (screenshot or sanitized output).
-- Conclusion and troubleshooting notes.
-
-This makes the repository reproducible and shows how each security control was validated.
-
----
-
-## 🧩 3. How This Connects to Blue Team & SOC Work
-
-This project is a **network security lab with SOC-oriented analysis**. It is not a complete SOC platform or SIEM deployment.
-
-| Security Operations Area | Project Activity | Practical Value |
-|---|---|---|
-| 🛡️ Prevention | Firewall policies, authentication, security profiles, IPsec VPN | Implement and understand security controls |
-| 👀 Monitoring | Review firewall traffic and security logs | Understand recorded network activity |
-| 🔎 Investigation | Analyze controlled connection attempts and policy decisions | Build evidence-based investigation habits |
-| 🧰 Validation | Test permitted and denied traffic | Verify that security controls work as designed |
-| 📝 Reporting | Document findings, evidence, and recommendations | Communicate technical results clearly |
-
-### Optional SIEM Extension — Wazuh
-
-A future extension may forward FortiGate logs to **Wazuh through Syslog**, then validate log reception and explore dashboards or detection rules.
-
-This integration is **not part of the confirmed baseline scope**. It will only be listed as implemented if log forwarding, ingestion, and analysis are successfully tested and documented.
-
----
-
-## 🛠️ 4. Implementation Roadmap
-
-| Phase | Work | Scope |
-|---|---|---|
-| 01 | EVE-NG topology and device deployment | Core |
-| 02 | FortiGate accounts, interfaces, and basic setup | Official requirement |
-| 03 | Routing and firewall policies | Official requirement |
-| 04 | User authentication | Official requirement |
-| 05 | Two security profiles and validation | Official requirement |
-| 06 | Site-to-Site IPsec VPN | Official requirement |
-| 07 | SD-WAN and High Availability | Optional project-brief additions |
-| 08 | Log analysis, simulated investigation, testing, and documentation | Our security-focused enhancements |
-| 09 | Wazuh Syslog integration | Optional future extension |
-
----
-
-## 📸 5. Lab Evidence & Screenshots
-
-Screenshots will be added from our **own EVE-NG and FortiGate implementation** as each phase is completed.
-
-<!-- SCREENSHOT PLACEHOLDERS
-     Save your screenshots using the suggested paths below.
-     Uncomment the matching Markdown image line after adding each screenshot.
--->
-
-### 🗺️ Network Topology
-<!-- ![Completed EVE-NG topology](screenshots/topology/eve-ng-topology.png) -->
-
-### ⚙️ Interfaces & Basic Configuration
-<!-- ![FortiGate interface configuration](screenshots/interfaces/fortigate-interfaces.png) -->
-
-### 🚦 Firewall Policies
-<!-- ![Firewall policy configuration](screenshots/policies/firewall-policies.png) -->
-
-### 👤 User Authentication
-<!-- ![User and authentication configuration](screenshots/authentication/user-authentication.png) -->
-
-### 🛡️ Security Profiles
-<!-- ![Security profile configuration](screenshots/security-profiles/security-profiles.png) -->
-
-### 🔐 IPsec VPN
-<!-- ![IPsec VPN tunnel status](screenshots/vpn/ipsec-vpn-status.png) -->
-
-### 🔎 Firewall Logs
-<!-- ![FortiGate traffic logs](screenshots/logs/firewall-traffic-logs.png) -->
-
-### 🧪 Testing & Validation
-<!-- ![Network and security test results](screenshots/testing/test-results.png) -->
-
----
-
-## 📊 6. Test Results
-
-The table below is a tracking area. Results will be changed only after the corresponding tests are performed.
-
-| Test | Expected Result | Status |
-|---|---|---|
-| LAN connectivity | Local endpoint reaches its gateway | Not tested |
-| Routing | Correct route to the remote network | Not tested |
-| Permitted traffic | Allowed by the intended policy | Not tested |
-| Denied traffic | Blocked by the intended policy | Not tested |
-| Authentication | Access follows configured authentication | Not tested |
-| Security Profile 1 | Result verified and documented | Not tested |
-| Security Profile 2 | Result verified and documented | Not tested |
-| IPsec VPN | Tunnel establishes successfully | Not tested |
-| Inter-branch connectivity | Approved traffic crosses the VPN | Not tested |
-| Log review | Relevant test activity is recorded and reviewed | Not tested |
-
----
-
-## 🗂️ 7. Repository Structure
+## Repository Structure
 
 ```text
 FortiGate-Secure-Branch-Network/
-│
 ├── README.md
-├── docs/
-│   ├── network-topology.md
-│   ├── ip-addressing-plan.md
-│   ├── security-design.md
-│   └── testing-and-validation.md
-│
-├── topology/
-│
-├── configurations/
-│   ├── fortigate-1/
-│   └── fortigate-2/
-│
-├── security-analysis/
-│   ├── firewall-policy-analysis.md
-│   ├── security-profile-testing.md
-│   ├── log-analysis.md
-│   └── investigation-case-001.md
-│
 ├── screenshots/
-│   ├── topology/
-│   ├── interfaces/
-│   ├── policies/
-│   ├── authentication/
-│   ├── security-profiles/
-│   ├── vpn/
-│   ├── logs/
-│   └── testing/
-│
-└── tests/
-    └── test-results.md
+│   └── README.md
+├── security-analysis/
+│   ├── traffic-log-review.md
+│   ├── web-filter-validation.md
+│   └── evidence-status.md
+├── docs/
+│   └── lab-environment.md
+└── linkedin/
+    └── POST_DRAFT.md
 ```
 
----
+> The prepared screenshot gallery is retained in the companion update pack. The binary image files are not yet present in this branch, so this README intentionally avoids broken image embeds. The gallery can be added without changing the evidence descriptions above.
 
-## 🔐 8. Security & Lab Disclaimer
+## Security & Lab Disclaimer
 
-- This project is for educational purposes and is performed in a controlled virtual lab.
-- Security testing is limited to systems and traffic inside the lab.
-- No real organization or production network is targeted.
-- Configuration files and screenshots must be reviewed and sanitized before publication.
-- Passwords, VPN pre-shared keys, tokens, private keys, and other secrets must **never** be committed to this repository.
+- This is an educational virtual lab. Testing is limited to systems and traffic under the project team's control.
+- Internal IP addresses shown in the evidence belong to the documented lab environment.
+- Passwords, VPN pre-shared keys, private keys, tokens, serial numbers, and account lists must never be published.
+- The public evidence set must distinguish configuration screenshots from successful test outcomes.
 
----
-
-## 👨‍💻 Author
+## Author
 
 **Yusuf Yasser**  
 Blue Team | Incident Response | Security Operations
 
----
-
-<p align="center">
-  <strong>Learn • Configure • Validate • Investigate</strong>
-  <br />
-  <sub>Building practical network security skills, one lab at a time.</sub>
-</p>
+<p align="center"><strong>Configure • Validate • Investigate • Document</strong></p>
