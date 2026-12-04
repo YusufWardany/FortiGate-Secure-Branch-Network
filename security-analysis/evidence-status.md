@@ -1,27 +1,22 @@
 # Evidence Status Matrix
 
-This matrix distinguishes configuration screenshots from observed test outcomes.
+| Control / capability | Evidence captured | Public claim |
+|---|---|---|
+| EVE-NG topology | 3 FortiGate nodes and 4 Linux endpoints visible | Topology captured |
+| FortiOS version | Dashboard shows 7.0.12 build 0523 | Version identified from dashboard |
+| Interfaces and routes | GUI and CLI configuration captures | Configuration captured |
+| Firewall policies | Policy-table captures | Configuration captured |
+| Forward Traffic | HTTPS denied; DNS allowed in displayed records | Firewall log review completed for captured entries |
+| Static Web Filter | Profile entries plus blocked Bing request | Tested local static URL filter |
+| IPS | Sensor configuration; Server signature action set to Block, packet logging disabled | Configuration only; no IPS event demonstrated |
+| Antivirus | Profile configuration | Configuration only; no successful AV test demonstrated |
+| Connectivity | Ping replies from 192.168.52.2 and 192.168.6.2 | Tested paths reachable at capture time |
+| Authentication | Login challenge page | Successful authentication not demonstrated |
+| IPsec VPN | Older capture used DES/MD5 and Aggressive Mode | Excluded; not claimed |
+| HA | Captures not tied clearly to the main topology | Not claimed |
+| FortiGuard | Dashboard shows servers unavailable | FortiGuard-backed services not claimed |
+| SIEM / Wazuh | No ingestion evidence | Not integrated / not claimed |
 
-| Feature / activity | Evidence | Evidence level | Supported claim |
-|---|---|---|---|
-| EVE-NG topology | Original topology capture | Captured | Three FortiGate nodes and four Linux endpoints are shown |
-| FortiOS version | Dashboard: v7.0.12 build 0523 | Captured | This version appeared on the captured appliance |
-| Interfaces and routes | Supporting configuration captures reviewed | Configuration / state | Displayed interface addresses and routes were present |
-| Firewall policies | Policy table capture reviewed | Configuration | Displayed policies, NAT, profiles, and logging settings were configured |
-| Forward Traffic | HTTPS deny and DNS allow entries | Log evidence | Firewall policy outcomes were recorded and reviewed |
-| Web Filter | Local static URL profile and blocked Bing page | Configuration + test | The tested URL was blocked by the local URL filter |
-| IPS | IPS sensor view | Configuration only | Server signature action was set to Block; packet logging was disabled |
-| Antivirus | Antivirus profile view | Configuration only | Profile configuration was reviewed; no successful AV test is shown |
-| Linux connectivity | Ping replies | Test outcome | Replies were received from the displayed destinations |
-| Authentication | Login challenge only | Incomplete | Successful authentication is not demonstrated |
-| IPsec VPN | Legacy settings excluded | Not claimed | No modern validated tunnel is documented |
-| HA | Separate screenshots excluded | Unconfirmed relation | Not represented as part of the main topology |
-| SIEM / Wazuh | No integration evidence | Not implemented / not claimed | No SIEM ingestion or alerting is claimed |
+## Publishing Rule
 
-## Visual-summary note
-
-The repository's Forward Traffic graphic is an authored summary, not a raw FortiGate screenshot. The detailed narrative preserves the observed source, destination, service, and action values.
-
-## Appliance service limitation
-
-The dashboard reports `Unable to connect to FortiGuard servers` and FortiGate Cloud as `Not Supported`. The repository therefore does not claim FortiGuard-backed category services, cloud logging, or cloud analytics were operational.
+Treat a configuration page as proof that a setting was configured—not proof that the control successfully detected or blocked a test. State the test method and observed outcome separately.

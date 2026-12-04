@@ -1,17 +1,28 @@
 # Web Filter Validation
 
-## Test evidence
+## Configured Control
 
-Screenshot: [Blocked Web Filter result](../screenshots/security/web-filter-blocked-result.jpg)
+The captured FortiGate Web Filter profile is named `forbidden`. It contains enabled static URL-filter entries for:
 
-The browser result shows a request to `http://www.bing.com/` blocked. The result page identifies the URL Source as `Local URLfilter Block`.
+- `www.youtube.com`
+- `www.bing.com`
+- `fast.com`
 
-## Configuration evidence
+The configured action is **Block**.
 
-The profile named `forbidden` has static URL filtering enabled. The visible entries `www.youtube.com`, `www.bing.com`, and `fast.com` are enabled with the action `Block`. The complete supporting configuration capture is included in the prepared evidence pack; the public gallery retains the blocked-result screenshot as the primary validation proof.
+## Test Outcome
 
-## Result and limitation
+A browser request to `http://www.bing.com/` was blocked. The result page identifies the URL source as `Local URLfilter Block`.
 
-The available evidence supports that the local static URL filter blocked the tested Bing URL in this lab session. It should not be described as a FortiGuard category-based block: the URL Source field identifies the local URL filter, and the dashboard reports unavailable FortiGuard connectivity.
+This supports the conclusion that the local static URL-filter rule blocked the tested request.
 
-The screenshot validates this particular local URL-filter test; it does not prove that FortiGuard category services were available.
+## What This Does Not Prove
+
+- It does not demonstrate FortiGuard category-based filtering.
+- It does not demonstrate a successful IPS or Antivirus detection.
+- It does not establish that all URL variants, HTTPS paths, or client applications are covered.
+- It does not represent a test against a production network.
+
+## Suggested Follow-Up
+
+Repeat the test for each configured entry and capture the client request, FortiGate URL-filter configuration, and corresponding traffic log. Record the exact URL, protocol, test endpoint, timestamp, and observed block result.

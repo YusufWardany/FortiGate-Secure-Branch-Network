@@ -4,6 +4,10 @@
 
 Review the Forward Traffic entries and explain what can be concluded from the source, destination, service, action, and policy fields.
 
+## Source screenshot
+
+![Original Forward Traffic log capture](../screenshots/logs/forward-traffic-logs.jpg)
+
 ## Observations
 
 The reviewed capture shows traffic from source `192.168.60.2`. Destination and application fields include Google-related hostnames over HTTPS and DNS traffic to `192.168.8.2`.

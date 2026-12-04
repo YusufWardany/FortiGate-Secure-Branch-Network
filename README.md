@@ -63,7 +63,11 @@ The captured entries show HTTPS denials and permitted DNS traffic. This is a **p
   <img src="screenshots/logs/traffic-analysis-summary.svg" alt="Visual summary of the observed HTTPS denied and DNS allowed log decisions" width="100%"/>
 </p>
 
-The graphic above is an authored summary of the reviewed entries, **not a raw FortiGate log screenshot**. The detailed written review is in [traffic-log-review.md](security-analysis/traffic-log-review.md).
+The graphic above is an authored summary of the reviewed entries, **not a raw FortiGate log screenshot**. The original Forward Traffic capture is shown below. The detailed written review is in [traffic-log-review.md](security-analysis/traffic-log-review.md).
+
+<p align="center">
+  <img src="screenshots/logs/forward-traffic-logs.jpg" alt="Original FortiGate Forward Traffic log capture used for the review" width="100%"/>
+</p>
 
 ### 2. Web-Filter Validation
 
@@ -96,7 +100,7 @@ The dashboard reported that FortiGuard servers were unavailable and FortiGate Cl
 | Area | Evidence | Status |
 |---|---|---|
 | EVE-NG topology | Original topology screenshot | Captured |
-| Forward Traffic | Reviewed allow / deny entries and visual summary | Reviewed; summary graphic is not the raw log screenshot |
+| Forward Traffic | Original log screenshot and authored allow / deny summary | Reviewed; the summary is not the raw log screenshot |
 | Web Filter | Original blocked-page screenshot | Test outcome captured |
 | IPS | Sensor configuration reviewed | Configuration only; no IPS event demonstrated |
 | Antivirus | Profile configuration reviewed | Configuration only; no successful AV test demonstrated |
@@ -123,6 +127,7 @@ FortiGate-Secure-Branch-Network/
 │   ├── topology/
 │   │   └── eve-ng-topology.jpg
 │   ├── logs/
+│   │   ├── forward-traffic-logs.jpg
 │   │   └── traffic-analysis-summary.svg
 │   └── security/
 │       └── web-filter-blocked-result.jpg
