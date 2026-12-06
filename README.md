@@ -448,14 +448,6 @@ The lab's configuration files are kept in a shared Google Drive folder: **[eve_a
 <a id="scope"></a>
 ## Scope and Transparency
 
-> [!NOTE]
-> We state the limits openly, because a finding is only as strong as the evidence behind it.
-
-- This is a **controlled virtual lab** built to practise Blue Team and SOC work. It is not a production deployment, and it is not a full SIEM-based SOC platform: there is no SIEM ingestion, automated alerting or Wazuh integration.
-- **IPS and Antivirus** are configured and attached to policies. Our EICAR test is recorded as `Deny: UTM Blocked`; that log row does not name the profile or a virus signature, so we describe it as a UTM block on an antivirus test and treat the Antivirus log as the confirming check. The captures show no IPS signature hit, so we do not claim one.
-- The dashboards report **FortiGuard unavailable** and FortiGate Cloud as **Not Supported**, so we do not claim FortiGuard-backed inspection. Our Web Filter validation covers the **local static URL filter**.
-- **HA** is shown configured, synchronized and healthy in both the GUI and the CLI. We did not run a failover test. The **IPsec tunnel** is shown by configuration and by ping replies, not by a tunnel-status capture.
-- Serial numbers and other account names are redacted in the screenshots.
 
 <details>
 <summary><b>Repository structure</b></summary>
@@ -482,8 +474,9 @@ The lab's configuration files are kept in a shared Google Drive folder: **[eve_a
 
 <div align="center">
 
-**Yusuf Yasser**
-Blue Team | Incident Response | Security Operations
+Yusuf Yasser    |Blue Team| Incident Response | Security Operations
+Mohamed zakaria |network engineer
+Eyad Eladly     |Network engineer |System adminstrator
 
 **Configure · Validate · Investigate · Document**
 
