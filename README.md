@@ -14,7 +14,7 @@
 ![Blue Team](https://img.shields.io/badge/BLUE%20TEAM-Defense%20in%20depth-1F6FEB?style=for-the-badge)
 ![SOC](https://img.shields.io/badge/SOC-Log%20investigation-0E8A7D?style=for-the-badge)
 
-[Overview](#overview) · [Skills](#skills) · [Architecture](#architecture) · [**Blue Team**](#blue-team) · [**SOC**](#soc) · [Network build](#network-build) · [Evidence](#evidence) · [Scope](#scope)
+[Overview](#overview) · [Skills](#skills) · [Architecture](#architecture) · [**Blue Team**](#blue-team) · [**SOC**](#soc) · [Network build](#network-build) · [Evidence](#evidence) · [Lab files](#lab-files) · [Scope](#scope)
 
 </div>
 
@@ -37,17 +37,18 @@ Then we worked the lab the way a security team works a real network. As the **Bl
 | :--- | :--- |
 | Designed identity-based firewall policies with NAT on both branches | Triaged FortiGate Forward Traffic logs: source, destination, service, action and policy ID |
 | Attached Web Filter, IPS, Antivirus and SSL inspection profiles to the policies | Separated allowed from denied traffic and tied every decision back to its policy |
-| Built an IPsec tunnel with explicit per-direction policies and routed traffic through it | Validated the Web Filter with a controlled test request and captured the block |
+| Built an IPsec tunnel with explicit per-direction policies and routed traffic through it | Validated the Web Filter and ran an EICAR antivirus test, capturing both blocks |
 | Applied least-privilege administration with a restricted `VIP Guest` profile | Read dashboards and HA status for health, licensing and capacity signals |
-| Deployed an Active-Passive HA pair with session pickup | Documented every finding with its evidence and its limits |
+| Deployed an Active-Passive HA pair with session pickup and verified it from the CLI | Documented every finding with its evidence and its limits |
 | Audited our own configuration and wrote hardening recommendations | Turned log observations into follow-up checks |
 
 ### Results at a glance
 
 - ✅ **Block verified:** a browser request to `www.bing.com` was stopped by our Web Filter (`Local URLfilter Block`).
+- ✅ **Antivirus test logged:** a request to the EICAR test site (`www.eicar.org`) was recorded as `Deny: UTM Blocked` on policy `to port1`, which carries our Antivirus profile `anti`.
 - ✅ **Tunnel verified:** a Linux client in Branch A reached `192.168.6.2` in Branch B across the IPsec tunnel.
-- ✅ **Resilience configured:** both HA members report **Synchronized**, with the primary carrying the sessions.
-- ✅ **Logs triaged:** HTTPS sessions recorded as `Deny: policy violation`, DNS recorded as allowed, each mapped to policy ID 3.
+- ✅ **Resilience verified:** both HA members report **Synchronized** in the GUI and **in-sync** in the CLI (`HA Health Status: OK`), with the primary carrying the sessions.
+- ✅ **Logs triaged:** HTTPS sessions recorded as `Deny: policy violation` or `Deny: UTM Blocked`, DNS recorded as allowed, each mapped to its policy ID.
 - ✅ **Own work audited:** four hardening findings identified with recommended fixes.
 
 > [!TIP]
@@ -63,10 +64,10 @@ Then we worked the lab the way a security team works a real network. As the **Bl
 | **Threat prevention (UTM)** | Web Filter, IPS sensor, Antivirus profile and certificate inspection | [Blue Team 2](#bt-inspection) |
 | **Secure site connectivity** | IPsec site-to-site VPN, static routes over the tunnel, tested with ping | [Blue Team 3](#bt-vpn) |
 | **Access governance (RBAC)** | `VIP Guest` least-privilege profile assigned to a restricted account | [Blue Team 4](#bt-admin) |
-| **High availability** | Active-Passive FortiGate cluster, session pickup, heartbeat interface | [Blue Team 5](#bt-ha) |
+| **High availability** | Active-Passive FortiGate cluster, session pickup, heartbeat interface, verified in GUI and CLI | [Blue Team 5](#bt-ha) |
 | **Security review** | Self-audit of our own lab with findings and fixes | [Blue Team 6](#bt-audit) |
-| **Log analysis and triage** | Forward Traffic review and policy-decision analysis | [SOC 1](#soc-logs) |
-| **Control validation** | Controlled test request with captured evidence | [SOC 3](#soc-validate) |
+| **Log analysis and triage** | Forward Traffic and UTM log review, policy-decision analysis | [SOC 1](#soc-logs) · [SOC 4](#soc-av) |
+| **Control validation** | Web Filter block and EICAR antivirus test, each with captured evidence | [SOC 3](#soc-validate) · [SOC 4](#soc-av) |
 | **Reporting** | Evidence map and stated scope for every claim | [Evidence](#evidence) |
 
 **Tools and platforms:** FortiOS 7.0.12 (GUI and CLI), EVE-NG, Linux clients, browser-based tests.
@@ -146,6 +147,8 @@ We built the defenses in layers, so that no single control carries the whole loa
   <sub><i>Firewall authentication portal: "Authentication Required".</i></sub>
 </p>
 
+**After login.** In the UTM log in [SOC 4](#soc-av) the same client appears as `team4 (192.168.60.2)`: the firewall shows an identity next to the IP address, which is what identity-based policies are meant to give a log reader.
+
 <a id="bt-inspection"></a>
 ### 2. Traffic inspection: Web Filter, IPS, Antivirus and SSL inspection
 
@@ -176,6 +179,8 @@ We built the defenses in layers, so that no single control carries the whole loa
     </td>
   </tr>
 </table>
+
+**Tested:** we exercised the Antivirus layer with an EICAR test request and read the result in the firewall log. See [SOC 4](#soc-av).
 
 <a id="bt-vpn"></a>
 ### 3. Encrypted transport: IPsec site-to-site VPN
@@ -223,7 +228,7 @@ We built the defenses in layers, so that no single control carries the whole loa
 <a id="bt-ha"></a>
 ### 5. Resilience: Active-Passive High Availability
 
-**What we did:** we configured a FortiGate **Active-Passive HA cluster** (group `training`) for Branch B, with **session pickup** enabled and the heartbeat on **`port4`**. The primary has priority **200**, the secondary **100**. The cluster view shows both members **Synchronized**, with the primary carrying the sessions. Serial numbers are redacted.
+**What we did:** we configured a FortiGate **Active-Passive HA cluster** (group `training`, group ID 5) for Branch B, with **session pickup** enabled and the heartbeat on **`port4`**. The primary has priority **200**, the secondary **100**. The GUI cluster view shows both members **Synchronized**, with the primary carrying the sessions. Serial numbers are redacted.
 
 <table align="center">
   <tr>
@@ -237,6 +242,24 @@ We built the defenses in layers, so that no single control carries the whole loa
     </td>
   </tr>
 </table>
+
+**Verified from the CLI.** We then ran `get system ha status`, the command an engineer uses to confirm that a cluster is healthy and not only configured:
+
+<p align="center">
+  <img src="screenshots/system/ha-cli-status.png" alt="FortiGate CLI output of get system ha status: HA Health Status OK, mode HA A-P, both members in-sync, session pickup enabled, heartbeat on port4 up at 10000full" width="900">
+  <br>
+  <sub><i><code>get system ha status</code> output. Serial numbers are redacted.</i></sub>
+</p>
+
+| CLI field | Value in our capture | What it tells us |
+| :--- | :--- | :--- |
+| `HA Health Status` | `OK` | The cluster reports itself healthy |
+| `Mode` | `HA A-P` | Active-Passive, as configured |
+| `Configuration Status` | both members `in-sync` | The secondary holds the primary's configuration |
+| `ses_pickup` / `override` | `enable` / `disable` | Session pickup is on; with override off, the election followed uptime, as the log line states |
+| `System Usage stats` | `sessions=13` on the primary, `sessions=0` on the secondary | The primary carries the traffic while the secondary stands by |
+| `HBDEV stats` | `port4` `10000full`, `up` on both members, 0 dropped and 0 errors | The heartbeat link is up and clean |
+| `Primary selected using` | Same unit selected at `11:50:18` (only member) and at `12:00:35` (larger uptime than its peer) | The primary role stayed stable once the peer was present |
 
 <a id="bt-audit"></a>
 ### 6. Self-audit: what we found in our own lab
@@ -316,8 +339,37 @@ We ran the lab's traffic through a SOC analyst's workflow: collect the data, tri
 
 This validates our **local static URL-filter rule**. It is not FortiGuard category-based filtering, which the lab does not use.
 
+<a id="soc-av"></a>
+### 4. Antivirus test: the EICAR request and the UTM log
+
+**What we did:** a profile page shows what is configured, not what happens. To check the Antivirus layer we sent a request from the same Branch A Linux client (`slax`, `192.168.60.2`) to the EICAR test site, `www.eicar.org`. EICAR is the industry-standard harmless test file that antivirus engines are built to flag, so it exercises the control without any real malware. We then opened the firewall log to see how the request was recorded.
+
+<p align="center">
+  <img src="screenshots/logs/antivirus-utm-block-logs.png" alt="FortiGate log showing two HTTPS requests from team4 (192.168.60.2) to www.eicar.org recorded as Deny: UTM Blocked on policy to port1 (1), above earlier www.youtube.com entries with the same result on policy to port4 (3)" width="900">
+  <br>
+  <sub><i>Original UTM log capture. The two newest rows are the EICAR requests.</i></sub>
+</p>
+
+**How we read the EICAR entries**
+
+| Log field | In this capture | How we read it |
+| :--- | :--- | :--- |
+| Source / Device | `team4 (192.168.60.2)`, device `slax` | The client is tied to an identity, not only an IP (see the portal in [Blue Team 1](#bt-access)) |
+| Destination | `89.238.73.97` (`www.eicar.org`) | The EICAR test site |
+| Application | `HTTPS` | Encrypted web traffic |
+| Result | `Deny: UTM Blocked` | A security profile stopped the session |
+| Policy ID | `to port1 (1)` | The accept policy that carries Antivirus `anti`, Web Filter `forbidden`, IPS `forbidden2` and `certificate-inspection` |
+| Time | `29 seconds ago` and `30 seconds ago` | Two entries one second apart |
+
+**Correlation.** We matched policy ID 1 with the policy table in [Blue Team 1](#bt-access): it is an accept policy with the full set of security profiles, so the block is a UTM decision on traffic the policy otherwise allows. That is a different result from the `Deny: policy violation` entries in [SOC 1](#soc-logs).
+
+**The same pattern in older rows.** The capture also holds entries from about three hours earlier: HTTPS to `www.youtube.com` (several `142.251.x.4` addresses) with the same `Deny: UTM Blocked` result, this time on `to port4 (3)`. `www.youtube.com` is one of the static URL entries in our Web Filter profile `forbidden` ([Blue Team 2](#bt-inspection)), which fits that block.
+
+> [!IMPORTANT]
+> **Analyst note:** `UTM Blocked` tells us a security profile stopped the session. This log view does not name the profile or a virus signature. We tie the EICAR entry to our Antivirus layer because EICAR is an antivirus test and the policy carries the `anti` profile. The confirming pivot is the Antivirus log for the same timestamps, which would carry the detection name.
+
 <a id="soc-monitor"></a>
-### 4. Operational monitoring: dashboards and health signals
+### 5. Operational monitoring: dashboards and health signals
 
 **What we did:** we used each FortiGate's dashboard as a health check: firmware, uptime, CPU, memory, sessions, administrators, licensing status and Security Fabric. The Branch B dashboard shows the HA pair as two cluster members; the Branch A dashboard shows a single unit. The licensing and FortiGuard warnings fed the findings in [Blue Team 6](#bt-audit). Serial numbers are redacted.
 
@@ -379,14 +431,19 @@ The foundation under the security work.
 | Topology | 3 FortiGate nodes and 4 Linux endpoints in EVE-NG | [topology](screenshots/topology/eve-ng-topology.jpg) |
 | Interfaces and routing | Addressing on both branches; dual default routes; tunnel routes | [Branch A](screenshots/network/interfaces-branch-a.jpg) · [Branch B](screenshots/network/interfaces-branch-b.jpg) · [routes](screenshots/network/static-routes.jpg) · [CLI](screenshots/network/routing-table-cli.jpg) |
 | Firewall policies | Per-direction policies with profiles and logging | [Branch A](screenshots/policies/firewall-policy-table-branch-a.jpg) · [Branch B](screenshots/policies/firewall-policy-table-branch-b.jpg) |
-| Identity-based access | `team4` user group and the authentication challenge | [portal](screenshots/identity/firewall-authentication-portal.jpg) |
+| Identity-based access | `team4` user group, the authentication challenge, and the identity shown in the log | [portal](screenshots/identity/firewall-authentication-portal.jpg) · [UTM log](screenshots/logs/antivirus-utm-block-logs.png) |
 | Web Filter | Profile configured, and a request blocked by the local URL filter | [profile](screenshots/security/web-filter-profile.jpg) · [block](screenshots/security/web-filter-blocked-result.jpg) |
-| IPS and Antivirus | Sensor and profile configured and attached to policies | [IPS](screenshots/security/ips-sensor.jpg) · [AV](screenshots/security/antivirus-profile.jpg) |
+| IPS and Antivirus | Sensor and profile configured and attached to policies; EICAR test request recorded as `UTM Blocked` | [IPS](screenshots/security/ips-sensor.jpg) · [AV](screenshots/security/antivirus-profile.jpg) · [EICAR log](screenshots/logs/antivirus-utm-block-logs.png) |
 | IPsec VPN | Tunnel configured; ping replies across it | [Phase 1](screenshots/vpn/ipsec-phase1-review.jpg) · [ping](screenshots/connectivity/ping-192.168.6.2.jpg) |
 | Role-based admin | `VIP Guest` profile assigned to a restricted account | [profile](screenshots/system/admin-profile.jpg) · [accounts](screenshots/system/administrators.png) |
-| High availability | Active-Passive configuration; both members Synchronized | [config](screenshots/system/ha-configuration.jpg) · [status](screenshots/system/ha-cluster-status.png) |
-| Log triage | Denied HTTPS and allowed DNS with policy IDs | [Forward Traffic](screenshots/logs/forward-traffic-logs.jpg) |
+| High availability | Active-Passive configuration; both members Synchronized (GUI) and in-sync (CLI) | [config](screenshots/system/ha-configuration.jpg) · [GUI status](screenshots/system/ha-cluster-status.png) · [CLI status](screenshots/system/ha-cli-status.png) |
+| Log triage | Denied HTTPS, UTM blocks and allowed DNS with policy IDs | [Forward Traffic](screenshots/logs/forward-traffic-logs.jpg) · [UTM log](screenshots/logs/antivirus-utm-block-logs.png) |
 | Health monitoring | Dashboards for both branches | [Branch A](screenshots/system/dashboard-branch-a.png) · [Branch B](screenshots/system/dashboard-branch-b-ha.png) |
+
+<a id="lab-files"></a>
+## Lab Files
+
+The lab's configuration files are kept in a shared Google Drive folder: **[eve_all on Google Drive](https://drive.google.com/drive/folders/1vtOo_KBZSYgcDUdU8pO2w2YFI9s80cCC)**.
 
 <a id="scope"></a>
 ## Scope and Transparency
@@ -395,9 +452,9 @@ The foundation under the security work.
 > We state the limits openly, because a finding is only as strong as the evidence behind it.
 
 - This is a **controlled virtual lab** built to practise Blue Team and SOC work. It is not a production deployment, and it is not a full SIEM-based SOC platform: there is no SIEM ingestion, automated alerting or Wazuh integration.
-- **IPS and Antivirus** are configured and attached to policies. The captures do not show an IPS signature hit or a malware detection, so we do not claim one.
+- **IPS and Antivirus** are configured and attached to policies. Our EICAR test is recorded as `Deny: UTM Blocked`; that log row does not name the profile or a virus signature, so we describe it as a UTM block on an antivirus test and treat the Antivirus log as the confirming check. The captures show no IPS signature hit, so we do not claim one.
 - The dashboards report **FortiGuard unavailable** and FortiGate Cloud as **Not Supported**, so we do not claim FortiGuard-backed inspection. Our Web Filter validation covers the **local static URL filter**.
-- **HA** is shown configured and synchronized. We did not run a failover test. The **IPsec tunnel** is shown by configuration and by ping replies, not by a tunnel-status capture.
+- **HA** is shown configured, synchronized and healthy in both the GUI and the CLI. We did not run a failover test. The **IPsec tunnel** is shown by configuration and by ping replies, not by a tunnel-status capture.
 - Serial numbers and other account names are redacted in the screenshots.
 
 <details>
@@ -410,11 +467,11 @@ The foundation under the security work.
 └── screenshots/         Original captures, grouped by topic
     ├── connectivity/    Ping tests across the LAN and the tunnel
     ├── identity/        Firewall authentication portal
-    ├── logs/            Forward Traffic log
+    ├── logs/            Forward Traffic log and UTM (EICAR) log
     ├── network/         Interfaces, static routes, CLI routing table
     ├── policies/        Firewall policy tables, both branches
     ├── security/        Web Filter, IPS, Antivirus, block result
-    ├── system/          Admin profile and accounts, HA, dashboards
+    ├── system/          Admin profile and accounts, HA (GUI and CLI), dashboards
     ├── topology/        EVE-NG topology
     └── vpn/             IPsec Phase 1
 ```
