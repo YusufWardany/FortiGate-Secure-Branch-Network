@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/banner.jpg" alt="FortiGate Secure Branch Network: we built, defended and investigated a secure multi-site network" width="100%">
+<img src="assets/lab-architecture.webp" alt="Original lab architecture showing Branch A, Branch B, the transit network, the site-to-site IPsec tunnel, and the FortiGate Active-Passive HA cluster" width="100%">
 
 # FortiGate Secure Branch Network
 
@@ -14,7 +14,7 @@
 ![Blue Team](https://img.shields.io/badge/BLUE%20TEAM-Defense%20in%20depth-1F6FEB?style=for-the-badge)
 ![SOC](https://img.shields.io/badge/SOC-Log%20investigation-0E8A7D?style=for-the-badge)
 
-[Overview](#overview) · [Skills](#skills) · [Architecture](#architecture) · [**Blue Team**](#blue-team) · [**SOC**](#soc) · [Network build](#network-build) · [Evidence](#evidence) · [Lab files](#lab-files) · [Scope](#scope)
+[Overview](#overview) · [Training topics](#training-topics-reviewed) · [My Blue Team & SOC focus](#my-focus-blue-team--soc) · [Skills](#skills) · [Architecture](#architecture) · [**Blue Team**](#blue-team) · [**SOC**](#soc) · [Network build](#network-build) · [Evidence](#evidence) · [Lab files](#lab-files) · [Scope](#scope)
 
 </div>
 
@@ -54,6 +54,27 @@ Then we worked the lab the way a security team works a real network. As the **Bl
 > [!TIP]
 > **For recruiters and hiring managers:** read [Blue Team](#blue-team) for the defensive engineering, [SOC](#soc) for the investigation work, and [Skills](#skills) for the summary. Every result is backed by an original screenshot.
 
+<a id="training-topics-reviewed"></a>
+## Training Topics Reviewed
+
+The NTI learning materials covered two main areas:
+
+- **Network & Security Fundamentals:** network fundamentals, network services, basic device configuration, switching and routing, VLAN implementation, dynamic routing, and security fundamentals.
+- **FortiGate Administration:** system and network settings, firewall policies, routing, firewall authentication, FSSO, certificate operations, Antivirus, Web Filtering, IPS and Application Control, SSL VPN, IPsec VPN, SD-WAN, Security Fabric, High Availability, diagnostics and troubleshooting, FortiGate in Cloud, and an introduction to FortiSASE.
+
+These are topics reviewed during training, not a claim that every feature was implemented in this lab. The implementation and validation evidence below shows what we actually configured and tested.
+
+<a id="my-focus-blue-team-soc"></a>
+## My Focus: Blue Team & SOC
+
+My main focus in this team project was the defensive and SOC side of the lab:
+
+- Reviewing firewall policies, identity-based access, NAT, and attached security profiles.
+- Triaging Forward Traffic logs and distinguishing policy-deny events from UTM blocks.
+- Correlating log entries with the firewall policy IDs and the controls attached to those policies.
+- Validating the local Web Filter rule and reviewing the logged EICAR test request without overstating what the UTM log proves.
+- Checking HA health and synchronization through the GUI and CLI, then documenting findings and hardening recommendations.
+
 <a id="skills"></a>
 ## Skills Demonstrated
 
@@ -85,11 +106,7 @@ Then we worked the lab the way a security team works a real network. As the **Bl
 <a id="architecture"></a>
 ## Architecture
 
-<p align="center">
-  <img src="assets/architecture.jpg" alt="Lab architecture: Branch A with a standalone FortiGate and dual uplink, Branch B with an Active-Passive HA pair, joined by an IPsec tunnel across the 192.168.8.0/24 transit network" width="100%">
-</p>
-
-The diagram is drawn from the lab's own captures. The original EVE-NG topology shows the three FortiGate nodes and four Linux endpoints:
+The architecture diagram at the top of this README summarizes both branches, the transit network, the site-to-site IPsec tunnel, and the Active-Passive HA pair. The original EVE-NG topology capture below shows the three FortiGate nodes and four Linux endpoints:
 
 <p align="center">
   <img src="screenshots/topology/eve-ng-topology.jpg" alt="Original EVE-NG topology showing three FortiGate appliances and four Linux endpoints" width="900">
@@ -448,6 +465,17 @@ The lab's configuration files are kept in a shared Google Drive folder: **[eve_a
 <a id="scope"></a>
 ## Scope and Transparency
 
+This is a controlled virtual lab built in **EVE-NG** with **FortiOS 7.0.12**. It is a learning and validation environment, not a production deployment.
+
+- **SOC scope:** No SIEM ingestion, automated alerting, Wazuh integration, or full SIEM-based SOC platform is included.
+- **Web filtering:** The evidence verifies a local static URL-filter rule only. FortiGuard was unavailable, so no FortiGuard category-based filtering or FortiGuard-backed inspection is claimed.
+- **IPS:** The IPS sensor is configured and attached to policies, but this repository contains no IPS signature-hit event; no IPS detection is claimed.
+- **Antivirus test:** The EICAR test request appears as `Deny: UTM Blocked` on a policy carrying an Antivirus profile. That UTM log entry does not identify a virus signature or prove which individual profile generated the block.
+- **High availability:** The members are configured and synchronized, with healthy/in-sync status in the GUI and CLI. A forced failover test was not run.
+- **IPsec:** Reachability was verified with ping; a dedicated tunnel-status capture is not included.
+- **Cloud:** The dashboard reports FortiGate Cloud as `Not Supported`; no cloud integration is claimed.
+- **Hardening:** The items in the audit section are recommendations only, not deployed changes.
+- **Privacy:** Serial numbers and administrator account names are redacted.
 
 <details>
 <summary><b>Repository structure</b></summary>
@@ -470,13 +498,15 @@ The lab's configuration files are kept in a shared Google Drive folder: **[eve_a
 
 </details>
 
-## Author
+## Project Team
 
 <div align="center">
 
-Yusuf Yasser    |Blue Team| Incident Response | Security Operations
-Mohamed zakaria |network engineer
-Eyad Eladly     |Network engineer |System adminstrator
+| Team Member | Focus |
+| :--- | :--- |
+| **Yusuf Yasser** | Blue Team · SOC Analysis · Incident Response · Security Operations |
+| **Mohamed Zakaria** | Network Engineering |
+| **Eyad Eladly** | Network Engineering · System Administration |
 
 **Configure · Validate · Investigate · Document**
 
